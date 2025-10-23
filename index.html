@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Library</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: #667eea !important;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-cover {
+            height: 300px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .search-section {
+            background: white;
+            padding: 3rem 0;
+            margin: 2rem 0;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .page-section {
+            display: none;
+            min-height: calc(100% - 76px);
+            padding: 2rem 0;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .book-details {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-form {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-section {
+                padding: 60px 0;
+            }
+            
+            .book-details {
+                padding: 2rem;
+            }
+            
+            .auth-form {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showPage('home')">
+                <i class="fas fa-book-open me-2"></i>Digital Library
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('home')">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('catalog')">Catalog</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('order')">Order Books</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav" id="authNav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('login')">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('register')">Register</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav d-none" id="userNav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i><span id="userName"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main style="margin-top: 76px;">
+        <!-- Home Page -->
+        <section id="home" class="page-section active">
+            <div class="hero-section">
+                <div class="container">
+                    <h1>Welcome to Digital Library</h1>
+                    <p class="lead">Discover thousands of books at your fingertips</p>
+                    <button class="btn btn-primary btn-lg" onclick="showPage('catalog')">
+                        Explore Books <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        <h2 class="text-center mb-5 text-white">Featured Books</h2>
+                    </div>
+                </div>
+                <div class="row" id="featuredBooks">
+                    <!-- Featured books will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Page -->
+        <section id="catalog" class="page-section">
+            <div class="container">
+                <div class="search-section">
+                    <div class="row">
+                        <div class="col-12">
+                            <h2 class="text-center mb-4">Book Catalog</h2>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="searchInput" placeholder="Search books by title, author, or genre..." aria-label="Search books">
+                                <button class="btn btn-primary" type="button" onclick="searchBooks()">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" id="catalogBooks">
+                    <!-- Catalog books will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Book Details Page -->
+        <section id="bookDetails" class="page-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="book-details" id="bookDetailsContent">
+                            <!-- Book details will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Order Page -->
+        <section id="order" class="page-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="auth-form">
+                            <h2 class="text-center mb-4">Order Books</h2>
+                            <form id="orderForm" novalidate>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="firstName" class="form-label">First Name *</label>
+                                        <input type="text" class="form-control" id="firstName" required>
+                                        <div class="invalid-feedback">Please provide a valid first name.</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="lastName" class="form-label">Last Name *</label>
+                                        <input type="text" class="form-control" id="lastName" required>
+                                        <div class="invalid-feedback">Please provide a valid last name.</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                    <div class="invalid-feedback">Please provide a valid email address.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="phone" required>
+                                    <div class="invalid-feedback">Please provide a valid phone number.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="bookTitle" class="form-label">Book Title *</label>
+                                    <input type="text" class="form-control" id="bookTitle" required>
+                                    <div class="invalid-feedback">Please specify the book title.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="orderType" class="form-label">Order Type *</label>
+                                    <select class="form-control" id="orderType" required>
+                                        <option value="">Select order type</option>
+                                        <option value="borrow">Borrow (2 weeks)</option>
+                                        <option value="reserve">Reserve for pickup</option>
+                                        <option value="request">Request new book</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select an order type.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="address" class="form-label">Address</label>
+                                    <textarea class="form-control" id="address" rows="3" placeholder="Optional: Delivery address for special requests"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="notes" class="form-label">Additional Notes</label>
+                                    <textarea class="form-control" id="notes" rows="3" placeholder="Any special requests or notes"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Order
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Login Page -->
+        <section id="login" class="page-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <div class="auth-form">
+                            <h2 class="text-center mb-4">Login</h2>
+                            <form id="loginForm" novalidate>
+                                <div class="mb-3">
+                                    <label for="loginEmail" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="loginEmail" required>
+                                    <div class="invalid-feedback">Please provide a valid email address.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="loginPassword" class="form-label">Password *</label>
+                                    <input type="password" class="form-control" id="loginPassword" required minlength="6">
+                                    <div class="invalid-feedback">Password must be at least 6 characters long.</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 mb-3">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </button>
+                                <p class="text-center">
+                                    Don't have an account? 
+                                    <a href="#" onclick="showPage('register')" class="text-decoration-none">Register here</a>
+                                </p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register Page -->
+        <section id="register" class="page-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <div class="auth-form">
+                            <h2 class="text-center mb-4">Register</h2>
+                            <form id="registerForm" novalidate>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="regFirstName" class="form-label">First Name *</label>
+                                        <input type="text" class="form-control" id="regFirstName" required>
+                                        <div class="invalid-feedback">Please provide your first name.</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="regLastName" class="form-label">Last Name *</label>
+                                        <input type="text" class="form-control" id="regLastName" required>
+                                        <div class="invalid-feedback">Please provide your last name.</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="regEmail" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="regEmail" required>
+                                    <div class="invalid-feedback">Please provide a valid email address.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="regPassword" class="form-label">Password *</label>
+                                    <input type="password" class="form-control" id="regPassword" required minlength="6">
+                                    <div class="invalid-feedback">Password must be at least 6 characters long.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm Password *</label>
+                                    <input type="password" class="form-control" id="confirmPassword" required minlength="6">
+                                    <div class="invalid-feedback">Passwords must match.</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 mb-3">
+                                    <i class="fas fa-user-plus me-2"></i>Register
+                                </button>
+                                <p class="text-center">
+                                    Already have an account? 
+                                    <a href="#" onclick="showPage('login')" class="text-decoration-none">Login here</a>
+                                </p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-book-open me-2"></i>Digital Library</h5>
+                    <p>Your gateway to knowledge and literature.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>&copy; 2024 Digital Library. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Dummy book data
+        const booksData = [
+            {
+                id: 1,
+                title: "The Great Gatsby",
+                author: "F. Scott Fitzgerald",
+                genre: "Classic Literature",
+                year: 1925,
+                description: "A classic American novel set in the Jazz Age, exploring themes of wealth, love, and the American Dream.",
+                available: true,
+                rating: 4.2,
+                image: "https://tse4.mm.bing.net/th/id/OIP.Ya_wZbqpoMfLYpshpR12WAHaKa?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 2,
+                title: "To Kill a Mockingbird",
+                author: "Harper Lee",
+                genre: "Fiction",
+                year: 1960,
+                description: "A gripping tale of racial injustice and childhood innocence in the American South.",
+                available: true,
+                rating: 4.5,
+                image: "https://m.media-amazon.com/images/I/81NeMmw4RQL._SL1500_.jpg"
+            },
+            {
+                id: 3,
+                title: "1984",
+                author: "George Orwell",
+                genre: "Dystopian Fiction",
+                year: 1949,
+                description: "A dystopian social science fiction novel about totalitarian control and surveillance.",
+                available: false,
+                rating: 4.4,
+                image: "https://tse4.mm.bing.net/th/id/OIP.fjsdO1MR_c5mIWMuYuUIHQAAAA?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 4,
+                title: "Pride and Prejudice",
+                author: "Jane Austen",
+                genre: "Romance",
+                year: 1813,
+                description: "A romantic novel that critiques the British landed gentry at the end of the 18th century.",
+                available: true,
+                rating: 4.3,
+                image: "https://tse2.mm.bing.net/th/id/OIP.BFphXSy0Q1hijrcFhAI28QHaLa?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 5,
+                title: "The Catcher in the Rye",
+                author: "J.D. Salinger",
+                genre: "Coming-of-age Fiction",
+                year: 1951,
+                description: "A controversial novel about teenage rebellion and alienation in post-war America.",
+                available: true,
+                rating: 3.8,
+                image: "https://tse4.mm.bing.net/th/id/OIP.GbQAS6IaHK3c5D8i3wV5TAAAAA?cb=12&pid=ImgDet&w=178&h=141&c=7&dpr=1.5&o=7&rm=3"
+            },
+            {
+                id: 6,
+                title: "Harry Potter and the Philosopher's Stone",
+                author: "J.K. Rowling",
+                genre: "Fantasy",
+                year: 1997,
+                description: "The first book in the beloved Harry Potter series about a young wizard's adventures.",
+                available: true,
+                rating: 4.7,
+                image: "https://tse2.mm.bing.net/th/id/OIP.HSeOAH9r8ffUoEmycdF04AHaJ4?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 7,
+                title: "The Lord of the Rings",
+                author: "J.R.R. Tolkien",
+                genre: "Fantasy",
+                year: 1954,
+                description: "An epic high fantasy novel about the quest to destroy the One Ring.",
+                available: false,
+                rating: 4.6,
+                image: "https://tse2.mm.bing.net/th/id/OIP.Y0B06-PNoLBS5U-VOyIs-AHaLW?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 8,
+                title: "Dune",
+                author: "Frank Herbert",
+                genre: "Science Fiction",
+                year: 1965,
+                description: "A science fiction epic set in a distant future amidst a feudal interstellar society.",
+                available: true,
+                rating: 4.1,
+                image: "https://tse2.mm.bing.net/th/id/OIP.lUQKiVJWqZl4_frlIDwvvQHaLH?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 9,
+                title: "The Hobbit",
+                author: "J.R.R. Tolkien",
+                genre: "Fantasy",
+                year: 1937,
+                description: "A charming tale of Bilbo Baggins' unexpected journey to help reclaim a dwarf kingdom.",
+                available: true,
+                rating: 4.5,
+                image: "https://tse4.mm.bing.net/th/id/OIP.QdWW1OZMBEJYZNPzg6y60wHaHa?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 10,
+                title: "Brave New World",
+                author: "Aldous Huxley",
+                genre: "Dystopian Fiction",
+                year: 1932,
+                description: "A dystopian novel exploring a future society driven by technology and conditioning.",
+                available: true,
+                rating: 4.0,
+                image: "https://cdn2.penguin.com.au/covers/original/9781784876258.jpg"
+            },
+            {
+                id: 11,
+                title: "Jane Eyre",
+                author: "Charlotte Brontë",
+                genre: "Gothic Romance",
+                year: 1847,
+                description: "The story of an orphaned girl who becomes a governess and finds love and independence.",
+                available: false,
+                rating: 4.2,
+                image: "https://tse4.mm.bing.net/th/id/OIP.V72Kneb7vovsk_Y8JcmW3QHaLf?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 12,
+                title: "The Hunger Games",
+                author: "Suzanne Collins",
+                genre: "Young Adult Dystopian",
+                year: 2008,
+                description: "A thrilling tale of survival in a post-apocalyptic world where children fight to the death.",
+                available: true,
+                rating: 4.3,
+                image: "https://tse2.mm.bing.net/th/id/OIP.4j9IE9u3q94ITNFb0spyoAHaJM?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 13,
+                title: "One Hundred Years of Solitude",
+                author: "Gabriel García Márquez",
+                genre: "Magical Realism",
+                year: 1967,
+                description: "A multi-generational saga of the Buendía family in the fictional town of Macondo.",
+                available: true,
+                rating: 4.4,
+                image: "https://tse4.mm.bing.net/th/id/OIP.wUSJKExL5T_UXIFLqLlGTQHaJ4?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 14,
+                title: "The Kite Runner",
+                author: "Khaled Hosseini",
+                genre: "Contemporary Fiction",
+                year: 2003,
+                description: "A powerful story of friendship, guilt, and redemption set against Afghanistan's tumultuous history.",
+                available: true,
+                rating: 4.3,
+                image: "https://m.media-amazon.com/images/I/81LVEH25iJL.jpg"
+            },
+            {
+                id: 15,
+                title: "Fahrenheit 451",
+                author: "Ray Bradbury",
+                genre: "Dystopian Fiction",
+                year: 1953,
+                description: "A dystopian novel about a future society where books are banned and burned.",
+                available: false,
+                rating: 4.1,
+                image: "https://tse4.mm.bing.net/th/id/OIP.gF4UerVeVubifqvr01YyFAAAAA?cb=12&w=236&h=391&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 16,
+                title: "The Alchemist",
+                author: "Paulo Coelho",
+                genre: "Philosophical Fiction",
+                year: 1988,
+                description: "A philosophical tale about a shepherd boy's journey to find treasure and discover his destiny.",
+                available: true,
+                rating: 4.0,
+                image: "https://tse4.mm.bing.net/th/id/OIP._xO4dVvkI3Ya_9p7T9ll_gAAAA?cb=12&w=462&h=700&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 17,
+                title: "Wuthering Heights",
+                author: "Emily Brontë",
+                genre: "Gothic Romance",
+                year: 1847,
+                description: "A passionate and dark tale of love and revenge on the Yorkshire moors.",
+                available: true,
+                rating: 3.9,
+                image: "https://tse2.mm.bing.net/th/id/OIP.Vx4JxFU1DT4yg44A1505AwHaLZ?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 18,
+                title: "The Da Vinci Code",
+                author: "Dan Brown",
+                genre: "Mystery Thriller",
+                year: 2003,
+                description: "A thrilling mystery involving secret societies, religious history, and hidden codes.",
+                available: true,
+                rating: 3.8,
+                image: "https://tse2.mm.bing.net/th/id/OIP._mwvd3En7QS-WF-qr4wHIQAAAA?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 19,
+                title: "Life of Pi",
+                author: "Yann Martel",
+                genre: "Adventure Fiction",
+                year: 2001,
+                description: "The extraordinary story of a boy stranded on a lifeboat with a Bengal tiger.",
+                available: false,
+                rating: 4.2,
+                image: "https://tse4.mm.bing.net/th/id/OIP.HoVqsptAk3EaKSWCjhTacQAAAA?cb=12&w=474&h=657&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 20,
+                title: "The Girl with the Dragon Tattoo",
+                author: "Stieg Larsson",
+                genre: "Crime Thriller",
+                year: 2005,
+                description: "A gripping crime thriller about a journalist and a hacker investigating a disappearance.",
+                available: true,
+                rating: 4.1,
+                image: "https://tse2.mm.bing.net/th/id/OIP._yOzTuWuEzGBJUpFnVCHywHaJ4?cb=12&w=810&h=1080&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 21,
+                title: "Gone Girl",
+                author: "Gillian Flynn",
+                genre: "Psychological Thriller",
+                year: 2012,
+                description: "A psychological thriller about a marriage gone terribly wrong when a wife disappears.",
+                available: true,
+                rating: 4.0,
+                image: "https://tse2.mm.bing.net/th/id/OIP.l5sdFAhxU8XiZP7zmu46lgHaLW?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 22,
+                title: "The Book Thief",
+                author: "Markus Zusak",
+                genre: "Historical Fiction",
+                year: 2005,
+                description: "A haunting tale of a young girl living in Nazi Germany, narrated by Death himself.",
+                available: true,
+                rating: 4.4,
+                image: ""
+            },
+            {
+                id: 23,
+                title: "Educated",
+                author: "Tara Westover",
+                genre: "Memoir",
+                year: 2018,
+                description: "A powerful memoir about education, family, and the struggle for self-invention.",
+                available: false,
+                rating: 4.5,
+                image: "https://tse4.mm.bing.net/th/id/OIP.NgCUeUpmYub2s1Ob603mVwHaLX?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 24,
+                title: "Sapiens",
+                author: "Yuval Noah Harari",
+                genre: "Non-fiction",
+                year: 2011,
+                description: "A fascinating exploration of how Homo sapiens came to dominate the world.",
+                available: true,
+                rating: 4.3,
+                image: "https://tse4.mm.bing.net/th/id/OIP.qc3gK_RaBhs5lsWOStbEhwHaHa?cb=12&w=1080&h=1080&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 25,
+                title: "The Handmaid's Tale",
+                author: "Margaret Atwood",
+                genre: "Dystopian Fiction",
+                year: 1985,
+                description: "A chilling dystopian novel about a totalitarian society where women have no rights.",
+                available: true,
+                rating: 4.2,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1578028274/38447.jpg"
+            },
+            {
+                id: 26,
+                title: "Where the Crawdads Sing",
+                author: "Delia Owens",
+                genre: "Mystery Fiction",
+                year: 2018,
+                description: "A mystery and coming-of-age story set in the marshlands of North Carolina.",
+                available: true,
+                rating: 4.1,
+                image: "https://s26162.pcdn.co/wp-content/uploads/sites/2/2018/08/where-the-crawdads-sing.jpg"
+            },
+            {
+                id: 27,
+                title: "The Silent Patient",
+                author: "Alex Michaelides",
+                genre: "Psychological Thriller",
+                year: 2019,
+                description: "A psychological thriller about a woman who refuses to speak after allegedly murdering her husband.",
+                available: false,
+                rating: 4.0,
+                image: "https://tse4.mm.bing.net/th/id/OIP.YIbJ_rpX_AxxW1hbfPx4jAHaLX?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 28,
+                title: "Becoming",
+                author: "Michelle Obama",
+                genre: "Memoir",
+                year: 2018,
+                description: "The intimate memoir of the former First Lady of the United States.",
+                available: true,
+                rating: 4.6,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1528206996i/38746485.jpg"
+            },
+            {
+                id: 30,
+                title: "Atomic Habits",
+                author: "James Clear",
+                genre: "Self-Help",
+                year: 2018,
+                description: "A practical guide to building good habits and breaking bad ones.",
+                available: true,
+                rating: 4.3,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1535115320/40121378.jpg"
+            },
+            {
+                id: 31,
+                title: "The Midnight Library",
+                author: "Matt Haig",
+                genre: "Philosophical Fiction",
+                year: 2020,
+                description: "A thought-provoking novel about life's infinite possibilities and second chances.",
+                available: false,
+                rating: 4.2,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1602190253/45047384.jpg"
+            },
+            {
+                id: 35,
+                title: "The Fault in Our Stars",
+                author: "John Green",
+                genre: "Young Adult Romance",
+                year: 2012,
+                description: "A heart-wrenching love story between two teenagers with cancer.",
+                available: false,
+                rating: 4.2,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1360206420/11870085.jpg"
+            },
+            {
+                id: 36,
+                title: "Normal People",
+                author: "Sally Rooney",
+                genre: "Contemporary Fiction",
+                year: 2018,
+                description: "An intimate story of friendship and love between two Irish teenagers.",
+                available: true,
+                rating: 4.1,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1571423190/41057294.jpg"
+            },
+            {
+                id: 38,
+                title: "Klara and the Sun",
+                author: "Kazuo Ishiguro",
+                genre: "Science Fiction",
+                year: 2021,
+                description: "A beautiful story told from the perspective of an artificial friend observing human nature.",
+                available: true,
+                rating: 4.1,
+                image: ""
+            },
+            {
+                id: 40,
+                title: "Project Hail Mary",
+                author: "Andy Weir",
+                genre: "Science Fiction",
+                year: 2021,
+                description: "A thrilling space adventure about humanity's last hope to save Earth.",
+                available: true,
+                rating: 4.5,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1597695864/54493401.jpg"
+            },
+            {
+                id: 41,
+                title: "The Invisible Man",
+                author: "H.G. Wells",
+                genre: "Science Fiction",
+                year: 1897,
+                description: "A classic science fiction tale about a scientist who discovers how to become invisible.",
+                available: true,
+                rating: 3.9,
+                image: "https://tse2.mm.bing.net/th/id/OIP._rHSPDI2Wc9WekxANb9qrQHaJ1?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 42,
+                title: "Dracula",
+                author: "Bram Stoker",
+                genre: "Gothic Horror",
+                year: 1897,
+                description: "The classic vampire novel that defined the genre for generations.",
+                available: true,
+                rating: 4.0,
+                image: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1387151694/17245.jpg"
+            },
+            {
+                id: 43,
+                title: "Frankenstein",
+                author: "Mary Shelley",
+                genre: "Gothic Science Fiction",
+                year: 1818,
+                description: "The original science fiction novel about a scientist who creates life from death.",
+                available: false,
+                rating: 4.1,
+                image: "https://tse1.mm.bing.net/th/id/OIP.vvUfyvoPLj-fOtE9_8fh-gHaKf?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 44,
+                title: "The Picture of Dorian Gray",
+                author: "Oscar Wilde",
+                genre: "Gothic Fiction",
+                year: 1890,
+                description: "A philosophical novel about beauty, morality, and the corruption of the soul.",
+                available: true,
+                rating: 4.2,
+                image: "https://tse1.mm.bing.net/th/id/OIP.GUW8RbOhZ7LP7PkPRK2g2gAAAA?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            {
+                id: 45,
+                title: "Little Women",
+                author: "Louisa May Alcott",
+                genre: "Coming-of-age Fiction",
+                year: 1868,
+                description: "The beloved story of the four March sisters growing up during the Civil War.",
+                available: true,
+                rating: 4.3,
+                image: "https://cdn.britannica.com/04/126004-050-EC4DF54F/Dustcover-Louisa-May-Alcott-Little-Women-novel.jpg"
+            },
+        ];
+
+        let currentUser = null;
+        let filteredBooks = [...booksData];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeaturedBooks();
+            loadCatalogBooks();
+            setupEventListeners();
+            checkUserSession();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    searchBooks();
+                }
+            });
+
+            // Form submissions
+            document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
+            document.getElementById('loginForm').addEventListener('submit', handleLoginSubmit);
+            document.getElementById('registerForm').addEventListener('submit', handleRegisterSubmit);
+
+            // Password confirmation validation
+            document.getElementById('confirmPassword').addEventListener('input', validatePasswordMatch);
+        }
+
+        // Navigation functions
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navbar active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+        }
+
+        // Book loading functions
+        function loadFeaturedBooks() {
+            const featuredContainer = document.getElementById('featuredBooks');
+            const featuredBooks = booksData.slice(0, 3);
+            
+            featuredContainer.innerHTML = featuredBooks.map(book => createBookCard(book)).join('');
+        }
+
+        function loadCatalogBooks() {
+            const catalogContainer = document.getElementById('catalogBooks');
+            catalogContainer.innerHTML = filteredBooks.map(book => createBookCard(book)).join('');
+        }
+
+        function createBookCard(book) {
+            const availabilityBadge = book.available 
+                ? '<span class="badge bg-success">Available</span>' 
+                : '<span class="badge bg-danger">Checked Out</span>';
+            
+            const stars = '★'.repeat(Math.floor(book.rating)) + '☆'.repeat(5 - Math.floor(book.rating));
+            
+            return `
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="book-card h-100">
+                        <div class="book-cover" style="height: 300px; position: relative; overflow: hidden; border-radius: 15px 15px 0 0; background: linear-gradient(45deg, #667eea, #764ba2);">
+                            <img src="${book.image}" alt="${book.title} cover" 
+                                 style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;"
+                                 onload="this.style.zIndex='2';"
+                                 onerror="this.style.display='none';">
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; z-index: 1;">
+                                <i class="fas fa-book"></i>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="card-title">${book.title}</h5>
+                            <p class="text-muted mb-2">by ${book.author}</p>
+                            <p class="text-muted small mb-2">${book.genre} • ${book.year}</p>
+                            <div class="mb-2">
+                                <span class="text-warning">${stars}</span>
+                                <small class="text-muted">(${book.rating})</small>
+                            </div>
+                            <p class="card-text">${book.description.substring(0, 100)}...</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                ${availabilityBadge}
+                                <button class="btn btn-primary btn-sm" onclick="showBookDetails(${book.id})">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Search functionality
+        function searchBooks() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (searchTerm === '') {
+                filteredBooks = [...booksData];
+            } else {
+                filteredBooks = booksData.filter(book => 
+                    book.title.toLowerCase().includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm) ||
+                    book.genre.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            loadCatalogBooks();
+        }
+
+        // Book details
+        function showBookDetails(bookId) {
+            const book = booksData.find(b => b.id === bookId);
+            if (!book) return;
+            
+            const availabilityBadge = book.available 
+                ? '<span class="badge bg-success fs-6">Available</span>' 
+                : '<span class="badge bg-danger fs-6">Checked Out</span>';
+            
+            const stars = '★'.repeat(Math.floor(book.rating)) + '☆'.repeat(5 - Math.floor(book.rating));
+            
+            document.getElementById('bookDetailsContent').innerHTML = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-4" style="height: 400px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative; background: linear-gradient(45deg, #667eea, #764ba2);">
+                            <img src="${book.image}" alt="${book.title} cover" 
+                                 style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0;"
+                                 onload="this.style.zIndex='2';"
+                                 onerror="this.style.display='none';">
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 4rem; z-index: 1;">
+                                <i class="fas fa-book"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <h1 class="mb-3">${book.title}</h1>
+                        <h4 class="text-muted mb-3">by ${book.author}</h4>
+                        <div class="mb-3">
+                            <span class="badge bg-secondary me-2">${book.genre}</span>
+                            <span class="badge bg-info">${book.year}</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-warning fs-5">${stars}</span>
+                            <span class="text-muted ms-2">${book.rating} out of 5</span>
+                        </div>
+                        <div class="mb-4">
+                            ${availabilityBadge}
+                        </div>
+                        <p class="lead mb-4">${book.description}</p>
+                        <div class="d-flex gap-3">
+                            <button class="btn btn-primary" onclick="orderBook('${book.title}')">
+                                <i class="fas fa-bookmark me-2"></i>Order This Book
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="showPage('catalog')">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Catalog
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showPage('bookDetails');
+        }
+
+        function orderBook(bookTitle) {
+            document.getElementById('bookTitle').value = bookTitle;
+            showPage('order');
+        }
+
+        // Form validation and submission
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+            
+            // Simulate order processing
+            showSuccessMessage('Order submitted successfully! We will contact you soon.');
+            form.reset();
+            form.classList.remove('was-validated');
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simulate login (in real app, this would be an API call)
+            if (email && password.length >= 6) {
+                currentUser = {
+                    email: email,
+                    name: email.split('@')[0]
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthUI();
+                showSuccessMessage('Login successful! Welcome back.');
+                showPage('home');
+                form.reset();
+                form.classList.remove('was-validated');
+            }
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+            
+            const firstName = document.getElementById('regFirstName').value;
+            const lastName = document.getElementById('regLastName').value;
+            const email = document.getElementById('regEmail').value;
+            
+            // Simulate registration
+            currentUser = {
+                email: email,
+                name: `${firstName} ${lastName}`
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            updateAuthUI();
+            showSuccessMessage('Registration successful! Welcome to Digital Library.');
+            showPage('home');
+            form.reset();
+            form.classList.remove('was-validated');
+        }
+
+        function validatePasswordMatch() {
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const confirmField = document.getElementById('confirmPassword');
+            
+            if (password !== confirmPassword) {
+                confirmField.setCustomValidity('Passwords do not match');
+            } else {
+                confirmField.setCustomValidity('');
+            }
+        }
+
+        // Authentication functions
+        function checkUserSession() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateAuthUI();
+            }
+        }
+
+        function updateAuthUI() {
+            const authNav = document.getElementById('authNav');
+            const userNav = document.getElementById('userNav');
+            const userName = document.getElementById('userName');
+            
+            if (currentUser) {
+                authNav.classList.add('d-none');
+                userNav.classList.remove('d-none');
+                userName.textContent = currentUser.name;
+            } else {
+                authNav.classList.remove('d-none');
+                userNav.classList.add('d-none');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            showSuccessMessage('Logged out successfully.');
+            showPage('home');
+        }
+
+        // Utility functions
+        function showSuccessMessage(message) {
+            // Create and show a temporary success message
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+            alertDiv.style.cssText = 'top: 100px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'992cb16940d80048',t:'MTc2MTE3NDg4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
